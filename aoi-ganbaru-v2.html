@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>あおいくん がんばるぞ！</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Yomogi&family=Zen+Maru+Gothic:wght@400;700;900&display=swap');
+:root{--card-bg:rgba(255,252,240,0.95);--orange:#FF6B35;--yellow:#FFD700;--stamp:#FF4444}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Zen Maru Gothic',sans-serif;background:#1a3a5c;min-height:100vh;overflow-x:hidden}
+.gunma-bg{position:fixed;top:0;left:0;right:0;height:100vh;z-index:0;overflow:hidden}
+.gunma-bg svg{width:100%;height:100%;position:absolute;top:0;left:0}
+.main{position:relative;z-index:1;max-width:440px;margin:0 auto;padding:0 14px 40px}
+.header{text-align:center;padding:24px 0 10px}
+.title-badge{display:inline-block;background:linear-gradient(135deg,#FF6B35,#FF4444);border-radius:50px;padding:8px 28px;box-shadow:0 4px 15px rgba(255,107,53,.4),0 8px 0 rgba(180,50,0,.3);margin-bottom:4px}
+.title-main{font-size:1.8rem;font-weight:900;color:white;text-shadow:2px 2px 4px rgba(0,0,0,.3);letter-spacing:.04em}
+.date-chip{display:inline-block;background:rgba(255,255,255,.15);color:rgba(255,255,255,.9);font-size:.8rem;padding:3px 12px;border-radius:20px;margin-top:4px;backdrop-filter:blur(4px)}
+.stage{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin:10px 0 16px;min-height:190px;padding:0 4px}
+.tira-figure{flex:0 0 auto;animation:figureFloat 3s ease-in-out infinite;filter:drop-shadow(0 12px 20px rgba(0,0,0,.5)) drop-shadow(0 4px 6px rgba(0,80,0,.3))}
+@keyframes figureFloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-10px) rotate(1deg)}}
+.tira-figure svg{width:130px;height:155px}
+.bubble-wrap{flex:1;display:flex;align-items:center;padding-bottom:20px}
+.speech-bubble{background:rgba(255,252,240,.96);border:3px solid #5CB85C;border-radius:18px;padding:10px 13px;font-size:.9rem;color:#333;line-height:1.6;box-shadow:3px 3px 0 rgba(0,0,0,.1);position:relative}
+.speech-bubble::after{content:'';position:absolute;right:-18px;top:50%;transform:translateY(-50%);border:9px solid transparent;border-left-color:#5CB85C}
+.speech-bubble::before{content:'';position:absolute;right:-12px;top:50%;transform:translateY(-50%);border:7px solid transparent;border-left-color:rgba(255,252,240,.96);z-index:1}
+.aoi-figure{flex:0 0 auto;filter:drop-shadow(0 8px 14px rgba(0,0,0,.4));transition:opacity .3s}
+.aoi-figure svg{width:100px;height:155px}
+.card{background:var(--card-bg);border-radius:20px;padding:18px 14px;box-shadow:0 8px 24px rgba(0,0,0,.2),0 2px 4px rgba(0,0,0,.1);margin-bottom:14px;backdrop-filter:blur(8px);border:2px solid rgba(255,255,255,.6)}
+.card-title{font-weight:900;font-size:1rem;color:#FF6B35;text-align:center;margin-bottom:14px;display:flex;align-items:center;justify-content:center;gap:6px}
+.task-btn{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border-radius:14px;border:2px solid #E0E0E0;background:#FAFAFA;margin-bottom:8px;cursor:pointer;transition:all .25s cubic-bezier(.34,1.56,.64,1);text-align:left;position:relative;overflow:hidden}
+.task-btn:hover:not(.done){transform:scale(1.02);border-color:#FFD700;background:#FFFDE7}
+.task-btn.done{background:linear-gradient(135deg,#E8F5E9,#C8E6C9);border-color:#5CB85C;cursor:default}
+.task-btn.pop{animation:taskPop .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes taskPop{0%{transform:scale(1)}40%{transform:scale(.93)}100%{transform:scale(1)}}
+.task-icon-wrap{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;background:rgba(255,255,255,.7);flex-shrink:0;box-shadow:0 2px 6px rgba(0,0,0,.1)}
+.task-text{font-size:1.05rem;font-weight:700;color:#333;flex:1}
+.task-check{width:36px;height:36px;border-radius:50%;border:3px dashed #ccc;background:#f5f5f5;display:flex;align-items:center;justify-content:center;font-size:1.2rem;transition:all .3s;flex-shrink:0}
+.task-btn.done .task-check{background:var(--stamp);border-color:#CC0000;box-shadow:2px 2px 0 rgba(0,0,0,.2),inset 0 -2px 4px rgba(0,0,0,.15);animation:stampIn .4s cubic-bezier(.34,1.56,.64,1)}
+@keyframes stampIn{0%{transform:scale(2) rotate(-20deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+.stamp-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}
+.s-slot{aspect-ratio:1;border-radius:50%;border:2.5px dashed #FFB6C1;background:#FFF0F5;display:flex;align-items:center;justify-content:center;font-size:1.2rem;transition:all .3s}
+.s-slot.on{background:var(--stamp);border-color:#CC0000;box-shadow:1px 2px 4px rgba(0,0,0,.2),inset 0 -2px 4px rgba(0,0,0,.1);animation:slotOn .4s cubic-bezier(.34,1.56,.64,1)}
+@keyframes slotOn{0%{transform:scale(0) rotate(-30deg)}100%{transform:scale(1) rotate(0)}}
+.prog-wrap{background:#FFE4E1;border-radius:20px;height:16px;overflow:hidden;border:2px solid #FFB6C1;margin-top:8px}
+.prog-fill{height:100%;background:linear-gradient(90deg,#FF69B4,#FF4444);border-radius:20px;transition:width .6s cubic-bezier(.34,1.56,.64,1)}
+.stamp-count-txt{text-align:center;font-size:.85rem;color:#888;margin-bottom:8px}
+.treasure-wrap{text-align:center;margin-bottom:10px}
+.treasure-box{display:inline-flex;flex-direction:column;align-items:center;cursor:pointer;transition:transform .2s;padding:10px}
+.treasure-box:hover:not(.locked){transform:scale(1.07)}
+.treasure-box.locked{filter:grayscale(.6);opacity:.65;cursor:not-allowed}
+.treasure-box.glow{animation:treasureGlow 1.5s ease-in-out infinite}
+@keyframes treasureGlow{0%,100%{filter:drop-shadow(0 0 10px #FFD700) drop-shadow(0 0 20px #FF8C00)}50%{filter:drop-shadow(0 0 25px #FFD700) drop-shadow(0 0 50px #FF8C00)}}
+.treasure-box svg{width:110px;height:90px}
+.treasure-lbl{font-size:.9rem;font-weight:700;color:#FF8C00;margin-top:4px}
+.treasure-box.locked .treasure-lbl{color:#999}
+.reset-btn{display:block;margin:6px auto 0;background:none;border:1.5px solid rgba(255,255,255,.3);border-radius:20px;padding:5px 14px;font-family:'Zen Maru Gothic',sans-serif;font-size:.75rem;color:rgba(255,255,255,.5);cursor:pointer;backdrop-filter:blur(4px)}
+.reset-btn:hover{color:rgba(255,255,255,.8);border-color:rgba(255,255,255,.5)}
+.park-section{margin-top:30px;padding:0 0 20px}
+.park-header{text-align:center;margin-bottom:18px}
+.park-title{display:inline-block;background:linear-gradient(135deg,#2d5a27,#4a7c59);color:white;font-size:1.2rem;font-weight:900;padding:10px 24px;border-radius:50px;box-shadow:0 4px 0 rgba(0,0,0,.3),0 8px 20px rgba(0,0,0,.2);text-shadow:1px 1px 2px rgba(0,0,0,.3)}
+.park-subtitle{color:rgba(255,255,255,.75);font-size:.8rem;margin-top:6px}
+.play-cards{display:flex;flex-direction:column;gap:12px}
+.play-card{background:rgba(255,252,240,.93);border-radius:20px;padding:16px;display:flex;gap:14px;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.2);border:2px solid rgba(255,255,255,.5);backdrop-filter:blur(6px);transform:translateY(30px);opacity:0;transition:transform .5s cubic-bezier(.34,1.56,.64,1),opacity .5s}
+.play-card.visible{transform:translateY(0);opacity:1}
+.play-card-icon{width:70px;height:70px;border-radius:16px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:2.4rem;box-shadow:0 4px 10px rgba(0,0,0,.15)}
+.play-card-body{flex:1}
+.play-card-title{font-weight:900;font-size:1.05rem;color:#333;margin-bottom:4px}
+.play-card-desc{font-size:.83rem;color:#666;line-height:1.5;font-family:'Yomogi',cursive}
+.play-card-level{display:inline-block;font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:10px;margin-top:5px}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;align-items:center;justify-content:center;padding:16px}
+.modal-overlay.open{display:flex}
+.book{background:#FFFDF0;border-radius:24px;max-width:400px;width:100%;max-height:90vh;overflow-y:auto;border:4px solid var(--yellow);box-shadow:0 20px 60px rgba(0,0,0,.5);animation:bookPop .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes bookPop{0%{transform:scale(.2) rotate(-10deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+.book-head{background:linear-gradient(135deg,#FFD700,#FF8C00);padding:18px;text-align:center;border-radius:20px 20px 0 0}
+.book-head-title{font-weight:900;font-size:1.3rem;color:white;text-shadow:2px 2px 4px rgba(0,0,0,.3);line-height:1.4}
+.book-page{padding:18px;display:none}
+.book-page.active{display:block}
+.book-illus{width:100%;height:180px;border-radius:14px;margin-bottom:12px;display:flex;align-items:center;justify-content:center;font-size:4rem;position:relative;overflow:hidden}
+.book-txt{font-family:'Zen Maru Gothic',sans-serif;font-size:1rem;line-height:1.8;color:#333;background:white;border-radius:10px;padding:12px;border:2px solid #FFE0B2;margin-bottom:12px}
+.book-nav{display:flex;gap:8px;justify-content:center;padding:0 18px 18px}
+.bbook-btn{background:linear-gradient(135deg,#FF6B35,#FF4444);color:white;border:none;border-radius:50px;padding:10px 20px;font-family:'Zen Maru Gothic',sans-serif;font-weight:700;font-size:.95rem;cursor:pointer;box-shadow:0 4px 0 #CC2200;transition:all .15s}
+.bbook-btn:active{transform:translateY(2px);box-shadow:0 2px 0 #CC2200}
+.bbook-btn.close{background:linear-gradient(135deg,#78909C,#546E7A);box-shadow:0 4px 0 #37474F}
+.bbook-btn.close:active{box-shadow:0 2px 0 #37474F}
+.page-ind{text-align:center;font-size:.8rem;color:#888;padding:0 18px 6px}
+.fw{position:fixed;pointer-events:none;z-index:300;font-size:1.8rem;animation:fwAnim .9s ease-out forwards}
+@keyframes fwAnim{0%{transform:translate(0,0) scale(0);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.4);opacity:0}}
+</style>
+</head>
+<body>
+<div class="gunma-bg">
+<svg viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0%" stop-color="#0d2137"/><stop offset="25%" stop-color="#1a4a8a"/><stop offset="55%" stop-color="#3d7ec4"/><stop offset="78%" stop-color="#7ab3e0"/><stop offset="100%" stop-color="#c9e8f5"/>
+</linearGradient>
+<linearGradient id="mt1g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#8aaed4"/><stop offset="100%" stop-color="#6b8fbd"/></linearGradient>
+<linearGradient id="mt2g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#5a8c5a"/><stop offset="60%" stop-color="#3d6b3d"/><stop offset="100%" stop-color="#2d5228"/></linearGradient>
+<linearGradient id="mt3g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3d7040"/><stop offset="100%" stop-color="#1e3d1e"/></linearGradient>
+<linearGradient id="groundG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6dab4a"/><stop offset="100%" stop-color="#4a8030"/></linearGradient>
+</defs>
+<rect width="800" height="600" fill="url(#skyG)"/>
+<!-- 太陽 -->
+<circle cx="520" cy="150" r="60" fill="#FFE870" opacity="0.12"/>
+<circle cx="520" cy="150" r="38" fill="#FFE870" opacity="0.18"/>
+<circle cx="520" cy="150" r="22" fill="#FFFDE0"/>
+<circle cx="520" cy="150" r="18" fill="#FFE870"/>
+<circle cx="513" cy="143" r="6" fill="#FFFFF0" opacity="0.8"/>
+<g opacity="0.2" stroke="#FFE870" stroke-width="2">
+<line x1="520" y1="118" x2="520" y2="96"/><line x1="520" y1="182" x2="520" y2="204"/>
+<line x1="488" y1="150" x2="466" y2="150"/><line x1="552" y1="150" x2="574" y2="150"/>
+<line x1="499" y1="129" x2="482" y2="112"/><line x1="541" y1="171" x2="558" y2="188"/>
+<line x1="541" y1="129" x2="558" y2="112"/><line x1="499" y1="171" x2="482" y2="188"/>
+</g>
+<!-- 鳥 -->
+<g fill="none" stroke="#1a3a5c" stroke-width="1.5" stroke-linecap="round" opacity="0.55">
+<path d="M 120 90 Q 128 84 136 90"/><path d="M 143 82 Q 152 75 161 82"/><path d="M 158 97 Q 165 91 172 97"/>
+</g>
+<!-- 遠い山（赤城山スタイル - 平らな頂上が特徴） -->
+<path d="M -20 320 L 55 185 L 135 225 L 195 162 L 275 198 L 338 172 L 378 204 L 425 188 L 468 242 L 820 300 L 820 400 L -20 400 Z" fill="url(#mt1g)"/>
+<!-- 赤城山の平らな頂上 -->
+<path d="M 168 200 Q 198 150 244 153 Q 268 155 278 192 L 258 200 Q 238 160 204 160 Q 184 160 168 200 Z" fill="#9abcd8"/>
+<!-- 雪 -->
+<path d="M 197 162 Q 213 150 229 154 Q 214 168 197 162 Z" fill="white" opacity="0.65"/>
+<path d="M 342 172 Q 356 163 366 167 Q 356 179 342 172 Z" fill="white" opacity="0.5"/>
+<!-- 霧 -->
+<rect x="0" y="285" width="800" height="55" fill="white" opacity="0.08"/>
+<!-- 中間の山（榛名山・妙義山） -->
+<path d="M -20 375 L 18 302 L 78 262 L 128 242 Q 162 226 183 242 L 228 278 L 268 252 L 318 222 Q 348 206 378 220 L 418 248 L 458 232 L 498 262 L 548 288 L 618 272 L 678 298 L 820 342 L 820 500 L -20 500 Z" fill="url(#mt2g)"/>
+<!-- 妙義山の尖り -->
+<path d="M 592 295 L 614 242 L 628 258 L 642 234 L 653 250 L 664 230 L 678 256 L 692 242 L 702 292 Z" fill="#4a7a42"/>
+<!-- 中間の木 -->
+<g fill="#2d5228" opacity="0.8">
+<path d="M 28 375 L 44 333 L 60 375 Z"/><path d="M 48 375 L 64 328 L 80 375 Z"/>
+<path d="M 98 365 L 114 320 L 130 365 Z"/>
+<path d="M 488 350 L 504 308 L 520 350 Z"/><path d="M 508 350 L 524 300 L 540 350 Z"/>
+<path d="M 728 352 L 747 310 L 766 352 Z"/><path d="M 753 350 L 772 304 L 791 350 Z"/>
+</g>
+<!-- 霧2 -->
+<ellipse cx="400" cy="362" rx="500" ry="28" fill="white" opacity="0.1"/>
+<!-- 手前の丘 -->
+<path d="M -20 432 Q 48 382 128 397 Q 198 408 258 382 Q 328 357 398 372 Q 458 384 528 362 Q 598 342 658 368 Q 718 387 820 378 L 820 600 L -20 600 Z" fill="url(#mt3g)"/>
+<!-- 手前の松 -->
+<g fill="#1a3d1a">
+<rect x="58" y="456" width="6" height="38" fill="#5C3A1E"/>
+<path d="M 61 406 L 80 460 L 42 460 Z" fill="#1e4d1e"/>
+<path d="M 61 421 L 85 470 L 37 470 Z" fill="#1a4a1a"/>
+<path d="M 61 436 L 89 480 L 33 480 Z" fill="#174517"/>
+<rect x="148" y="447" width="6" height="33" fill="#5C3A1E"/>
+<path d="M 151 402 L 170 450 L 132 450 Z" fill="#1e4d1e"/>
+<path d="M 151 417 L 174 460 L 128 460 Z" fill="#1a4a1a"/>
+<path d="M 151 432 L 178 470 L 124 470 Z" fill="#174517"/>
+<rect x="688" y="442" width="6" height="36" fill="#5C3A1E"/>
+<path d="M 691 396 L 710 445 L 672 445 Z" fill="#1e4d1e"/>
+<path d="M 691 411 L 714 455 L 668 455 Z" fill="#1a4a1a"/>
+<path d="M 691 426 L 718 465 L 664 465 Z" fill="#174517"/>
+<rect x="748" y="437" width="6" height="36" fill="#5C3A1E"/>
+<path d="M 751 390 L 772 440 L 730 440 Z" fill="#1e4d1e"/>
+<path d="M 751 405 L 776 450 L 726 450 Z" fill="#1a4a1a"/>
+<path d="M 751 420 L 780 460 L 722 460 Z" fill="#174517"/>
+</g>
+<!-- 地面 -->
+<rect x="0" y="542" width="800" height="58" fill="url(#groundG)"/>
+<path d="M 0 550 Q 80 537 160 550 Q 240 562 320 547 Q 400 534 480 548 Q 560 560 640 546 Q 720 534 800 547 L 800 600 L 0 600 Z" fill="#5a9e3a" opacity="0.55"/>
+<!-- 利根川 -->
+<path d="M 180 572 Q 300 557 420 567 Q 500 574 600 562" stroke="#7ec8e3" stroke-width="4" fill="none" opacity="0.5" stroke-linecap="round"/>
+</svg>
+</div>
+
+<div class="main">
+<div class="header">
+<div class="title-badge"><div class="title-main">🌟 あおいくん がんばるぞ！</div></div>
+<div class="date-chip" id="dateChip"></div>
+</div>
+
+<div class="stage">
+<!-- ティラくん 3Dフィギュア -->
+<div class="tira-figure">
+<svg viewBox="0 0 130 155" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<radialGradient id="bG" cx="35%" cy="28%" r="65%"><stop offset="0%" stop-color="#B8F0B0"/><stop offset="30%" stop-color="#72C872"/><stop offset="68%" stop-color="#3E8B3E"/><stop offset="100%" stop-color="#1A5C1A"/></radialGradient>
+<radialGradient id="hG" cx="33%" cy="28%" r="67%"><stop offset="0%" stop-color="#BCEDBA"/><stop offset="28%" stop-color="#78CC78"/><stop offset="68%" stop-color="#3E8B3E"/><stop offset="100%" stop-color="#1E5C1E"/></radialGradient>
+<radialGradient id="blG" cx="50%" cy="38%" r="58%"><stop offset="0%" stop-color="#D8F4C8"/><stop offset="100%" stop-color="#AADDA8"/></radialGradient>
+<linearGradient id="lgG" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#5aac5a"/><stop offset="50%" stop-color="#3E8B3E"/><stop offset="100%" stop-color="#2a6a2a"/></linearGradient>
+<radialGradient id="eyG" cx="28%" cy="26%" r="72%"><stop offset="0%" stop-color="#6040A0"/><stop offset="55%" stop-color="#2a1a5c"/><stop offset="100%" stop-color="#060018"/></radialGradient>
+<filter id="shd"><feDropShadow dx="2" dy="5" stdDeviation="3.5" flood-color="#001800" flood-opacity="0.45"/></filter>
+</defs>
+<!-- 地面影 -->
+<ellipse cx="62" cy="153" rx="33" ry="5" fill="#001200" opacity="0.32"/>
+<!-- 尻尾 -->
+<path d="M 87 96 Q 108 82 123 67 Q 127 59 118 55 Q 112 54 110 62 Q 100 76 85 89 Z" fill="url(#bG)" filter="url(#shd)"/>
+<path d="M 89 94 Q 110 80 121 67 Q 123 61 119 59 Q 116 58 113 63 Q 104 77 88 91 Z" fill="#6acc6a" opacity="0.35"/>
+<path d="M 98 89 Q 107 80 113 71" stroke="#2a6a2a" stroke-width="1.5" fill="none" opacity="0.55"/>
+<path d="M 105 84 Q 113 76 118 68" stroke="#2a6a2a" stroke-width="1" fill="none" opacity="0.38"/>
+<!-- 胴体 -->
+<ellipse cx="62" cy="100" rx="30" ry="33" fill="url(#bG)" filter="url(#shd)"/>
+<!-- 腹部 -->
+<ellipse cx="58" cy="105" rx="17" ry="22" fill="url(#blG)" opacity="0.9"/>
+<!-- ハイライト -->
+<ellipse cx="47" cy="87" rx="9" ry="14" fill="white" opacity="0.11"/>
+<!-- 鱗 -->
+<path d="M 40 88 Q 45 83 50 88 Q 45 93 40 88Z" fill="#4a9a4a" opacity="0.28"/>
+<path d="M 52 82 Q 57 77 62 82 Q 57 87 52 82Z" fill="#4a9a4a" opacity="0.28"/>
+<path d="M 64 86 Q 69 81 74 86 Q 69 91 64 86Z" fill="#4a9a4a" opacity="0.28"/>
+<path d="M 44 100 Q 49 95 54 100 Q 49 105 44 100Z" fill="#4a9a4a" opacity="0.22"/>
+<path d="M 60 96 Q 65 91 70 96 Q 65 101 60 96Z" fill="#4a9a4a" opacity="0.22"/>
+<path d="M 50 112 Q 55 107 60 112 Q 55 117 50 112Z" fill="#4a9a4a" opacity="0.18"/>
+<!-- 背中の棘 -->
+<path d="M 50 72 L 46 57 L 52 68Z" fill="#3E8B3E"/><path d="M 58 68 L 56 52 L 62 64Z" fill="#3E8B3E"/>
+<path d="M 66 70 L 66 56 L 70 68Z" fill="#3E8B3E"/><path d="M 73 76 L 76 62 L 78 74Z" fill="#3E8B3E"/>
+<!-- 棘ハイライト -->
+<path d="M 47 65 L 50 57" stroke="#7acc7a" stroke-width="1" fill="none" opacity="0.5"/>
+<path d="M 57 60 L 59 52" stroke="#7acc7a" stroke-width="1" fill="none" opacity="0.5"/>
+<!-- 腕（左） -->
+<path d="M 36 92 Q 21 88 17 97 Q 21 106 34 101Z" fill="url(#lgG)" filter="url(#shd)"/>
+<path d="M 17 93 L 13 89 L 17 96" fill="#1E5C1E"/>
+<path d="M 19 99 L 15 97 L 19 103" fill="#1E5C1E"/>
+<!-- 腕（右） -->
+<path d="M 83 91 Q 97 87 101 95 Q 97 103 85 99Z" fill="url(#lgG)" filter="url(#shd)"/>
+<path d="M 101 93 L 105 89 L 101 95" fill="#1E5C1E"/>
+<path d="M 101 97 L 105 96 L 101 101" fill="#1E5C1E"/>
+<!-- 脚（左） -->
+<path d="M 44 125 Q 36 137 32 150 L 52 150 Q 52 139 50 129Z" fill="url(#lgG)" filter="url(#shd)"/>
+<path d="M 31 150 L 27 154 L 33 152" fill="#1E5C1E"/>
+<path d="M 38 151 L 36 156 L 42 154" fill="#1E5C1E"/>
+<path d="M 48 151 L 48 156 L 52 153" fill="#1E5C1E"/>
+<!-- 脚（右） -->
+<path d="M 73 125 Q 79 137 83 150 L 65 150 Q 65 139 69 129Z" fill="url(#lgG)" filter="url(#shd)"/>
+<path d="M 65 151 L 63 156 L 67 153" fill="#1E5C1E"/>
+<path d="M 74 151 L 74 156 L 78 153" fill="#1E5C1E"/>
+<path d="M 83 150 L 85 154 L 81 152" fill="#1E5C1E"/>
+<!-- 頭 -->
+<ellipse cx="46" cy="47" rx="29" ry="25" fill="url(#hG)" filter="url(#shd)"/>
+<!-- 頭ハイライト -->
+<ellipse cx="35" cy="37" rx="13" ry="10" fill="white" opacity="0.13"/>
+<!-- 頭鱗 -->
+<path d="M 33 35 Q 38 30 43 35 Q 38 40 33 35Z" fill="#5aac5a" opacity="0.3"/>
+<path d="M 44 31 Q 49 26 54 31 Q 49 36 44 31Z" fill="#5aac5a" opacity="0.28"/>
+<path d="M 27 46 Q 32 41 37 46 Q 32 51 27 46Z" fill="#5aac5a" opacity="0.22"/>
+<!-- トサカ -->
+<path d="M 38 25 Q 41 13 44 25" fill="#5aac5a" stroke="#3E8B3E" stroke-width="1"/>
+<path d="M 46 23 Q 50 10 53 23" fill="#5aac5a" stroke="#3E8B3E" stroke-width="1"/>
+<path d="M 54 26 Q 59 15 62 26" fill="#4a9a4a" stroke="#3E8B3E" stroke-width="1"/>
+<!-- トサカハイライト -->
+<path d="M 39 24 Q 41 16 43 24" stroke="#8acc8a" stroke-width="0.8" fill="none" opacity="0.6"/>
+<!-- 口（ガバーっと開く） -->
+<path d="M 21 52 Q 28 68 52 63 Q 64 61 68 52" fill="#1a0000" stroke="#100000" stroke-width="1"/>
+<!-- 上あご -->
+<path d="M 19 50 Q 25 43 46 42 Q 63 43 69 50" fill="url(#hG)"/>
+<!-- 歯（上、立体的） -->
+<path d="M 25 50 L 23 59 L 29 51" fill="#f0f0f0" stroke="#ddd" stroke-width="0.5"/>
+<path d="M 33 48 L 32 58 L 38 49" fill="#f0f0f0" stroke="#ddd" stroke-width="0.5"/>
+<path d="M 43 47 L 43 57 L 49 48" fill="#f0f0f0" stroke="#ddd" stroke-width="0.5"/>
+<path d="M 53 48 L 55 57 L 60 50" fill="#f0f0f0" stroke="#ddd" stroke-width="0.5"/>
+<!-- 歯（下） -->
+<path d="M 27 63 L 26 69 L 32 63" fill="white" opacity="0.88"/>
+<path d="M 37 61 L 37 68 L 43 62" fill="white" opacity="0.88"/>
+<path d="M 48 61 L 49 67 L 54 62" fill="white" opacity="0.88"/>
+<!-- 舌 -->
+<path d="M 30 66 Q 44 74 58 66 Q 50 71 44 73 Q 38 71 30 66Z" fill="#FF6060" opacity="0.92"/>
+<path d="M 36 70 Q 44 74 52 70" stroke="#CC4040" stroke-width="1" fill="none" opacity="0.5"/>
+<!-- 目（右、3D） -->
+<circle cx="57" cy="39" r="8" fill="#0a0808"/>
+<circle cx="57" cy="39" r="7" fill="url(#eyG)"/>
+<circle cx="57" cy="39" r="4" fill="#050015"/>
+<circle cx="54.5" cy="36.5" r="2.2" fill="white" opacity="0.85"/>
+<circle cx="53.5" cy="36" r="1.1" fill="white"/>
+<!-- まぶた（右） -->
+<path d="M 49 35 Q 57 30 65 35" fill="none" stroke="#2d6b2d" stroke-width="1.8" stroke-linecap="round"/>
+<!-- 目（左） -->
+<circle cx="36" cy="41" r="6" fill="#0a0808"/>
+<circle cx="36" cy="41" r="5" fill="url(#eyG)"/>
+<circle cx="36" cy="41" r="2.8" fill="#050015"/>
+<circle cx="34.5" cy="39" r="1.6" fill="white" opacity="0.75"/>
+<!-- 鼻孔 -->
+<ellipse cx="22" cy="48" rx="3.2" ry="2.5" fill="#1E5C1E" transform="rotate(-15,22,48)"/>
+<ellipse cx="27.5" cy="46" rx="2.6" ry="2" fill="#1E5C1E" transform="rotate(-10,27,46)"/>
+<ellipse cx="21" cy="47" rx="1.1" ry="0.8" fill="#5aac5a" opacity="0.45" transform="rotate(-15,21,47)"/>
+<!-- 頬赤み -->
+<circle cx="32" cy="54" r="6.5" fill="#FF8888" opacity="0.22"/>
+<!-- 全体光沢ライン -->
+<path d="M 30 33 Q 46 24 62 31" stroke="white" stroke-width="1.8" fill="none" opacity="0.22" stroke-linecap="round"/>
+<!-- ネームタグ -->
+<rect x="38" y="110" width="32" height="15" rx="7" fill="#FFD700" opacity="0.92"/>
+<text x="54" y="121" text-anchor="middle" font-size="7.5" fill="#7a3a00" font-weight="bold" font-family="sans-serif">ティラ</text>
+</svg>
+</div>
+
+<div class="bubble-wrap">
+<div class="speech-bubble" id="speechBubble">あおいくん、<br>きょうも<br>いっしょに<br>がんばろう！🦕</div>
+</div>
+
+<!-- あおいくん -->
+<div class="aoi-figure" id="aoiFig">
+<svg id="aoiSvg" viewBox="0 0 100 155" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<radialGradient id="sk0" cx="40%" cy="30%" r="65%"><stop offset="0%" stop-color="#FDE0C8"/><stop offset="100%" stop-color="#F0B890"/></radialGradient>
+</defs>
+<ellipse cx="50" cy="152" rx="22" ry="4" fill="rgba(0,0,0,0.22)"/>
+<rect x="32" y="114" width="14" height="30" rx="7" fill="#4A90D9"/>
+<rect x="30" y="137" width="18" height="10" rx="5" fill="#E05A2B"/>
+<rect x="52" y="114" width="14" height="30" rx="7" fill="#4A90D9"/>
+<rect x="50" y="137" width="18" height="10" rx="5" fill="#E05A2B"/>
+<rect x="26" y="72" width="48" height="46" rx="16" fill="#5BB4F5"/>
+<path d="M 40 78 L 40 110" stroke="white" stroke-width="1.5" opacity="0.4"/>
+<path d="M 30 90 L 70 90" stroke="white" stroke-width="1.5" opacity="0.4"/>
+<rect x="56" y="83" width="12" height="10" rx="3" fill="white" opacity="0.3"/>
+<rect x="14" y="74" width="14" height="32" rx="7" fill="#5BB4F5"/>
+<rect x="12" y="100" width="18" height="10" rx="5" fill="url(#sk0)"/>
+<rect x="72" y="74" width="14" height="32" rx="7" fill="#5BB4F5"/>
+<rect x="70" y="100" width="18" height="10" rx="5" fill="url(#sk0)"/>
+<rect x="42" y="58" width="16" height="16" rx="8" fill="url(#sk0)"/>
+<circle cx="50" cy="44" r="26" fill="url(#sk0)"/>
+<path d="M 24 38 Q 26 18 50 16 Q 74 18 76 38 Q 72 28 64 22 Q 56 18 50 18 Q 44 18 36 22 Q 28 28 24 38Z" fill="#3a2010"/>
+<path d="M 50 16 Q 52 8 55 12" stroke="#3a2010" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<path d="M 44 17 Q 40 9 43 14" stroke="#3a2010" stroke-width="2" fill="none" stroke-linecap="round"/>
+<circle cx="40" cy="44" r="5.5" fill="white"/><circle cx="40" cy="45" r="3.5" fill="#3a2010"/><circle cx="41.5" cy="43" r="1.5" fill="white"/>
+<circle cx="60" cy="44" r="5.5" fill="white"/><circle cx="60" cy="45" r="3.5" fill="#3a2010"/><circle cx="61.5" cy="43" r="1.5" fill="white"/>
+<circle cx="50" cy="50" r="2" fill="#E8A880"/>
+<path d="M 43 56 Q 50 63 57 56" stroke="#C07050" stroke-width="2" fill="none" stroke-linecap="round"/>
+<circle cx="34" cy="52" r="5" fill="#FF9999" opacity="0.5"/>
+<circle cx="66" cy="52" r="5" fill="#FF9999" opacity="0.5"/>
+</svg>
+</div>
+</div>
+
+<!-- タスクカード -->
+<div class="card">
+<div class="card-title">✨ きょうのおしごと ✨</div>
+<button class="task-btn" id="task0" onclick="doTask(0)">
+<div class="task-icon-wrap">⏰</div>
+<span class="task-text">あさ、じぶんで おきる</span>
+<div class="task-check" id="chk0"></div>
+</button>
+<button class="task-btn" id="task1" onclick="doTask(1)">
+<div class="task-icon-wrap">👕</div>
+<span class="task-text">ふくを きる</span>
+<div class="task-check" id="chk1"></div>
+</button>
+<button class="task-btn" id="task2" onclick="doTask(2)">
+<div class="task-icon-wrap">🍳</div>
+<span class="task-text">あさごはんを たべる</span>
+<div class="task-check" id="chk2"></div>
+</button>
+<button class="task-btn" id="task3" onclick="doTask(3)">
+<div class="task-icon-wrap">📚</div>
+<span class="task-text">べんきょうを する</span>
+<div class="task-check" id="chk3"></div>
+</button>
+</div>
+
+<!-- スタンプカード -->
+<div class="card">
+<div class="card-title" style="color:#FF69B4">🎉 がんばったね スタンプ 🎉</div>
+<div class="stamp-count-txt" id="stampTxt">あと <strong>10</strong>こ あつめよう！</div>
+<div class="stamp-grid" id="stampGrid"></div>
+<div class="prog-wrap"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+</div>
+
+<!-- 宝箱 -->
+<div class="card">
+<div class="card-title" style="color:#FF8C00">🏆 たからばこ 🏆</div>
+<div class="treasure-wrap">
+<div class="treasure-box locked" id="tBox" onclick="openTreasure()">
+<svg viewBox="0 0 110 90" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="cbody" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#C8822A"/><stop offset="100%" stop-color="#8B4513"/></linearGradient>
+<linearGradient id="clid" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#D4982E"/><stop offset="100%" stop-color="#A0621C"/></linearGradient>
+<radialGradient id="gemR" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#FF9090"/><stop offset="100%" stop-color="#CC0000"/></radialGradient>
+</defs>
+<rect x="8" y="48" width="94" height="38" rx="6" fill="url(#cbody)"/>
+<rect x="12" y="52" width="86" height="30" rx="4" fill="#A06020"/>
+<rect x="8" y="60" width="94" height="8" fill="#DAA520"/>
+<rect x="50" y="48" width="10" height="38" fill="#DAA520"/>
+<path d="M 6 50 Q 6 26 55 24 Q 104 26 104 50Z" fill="url(#clid)"/>
+<path d="M 10 50 Q 10 30 55 28 Q 100 30 100 50Z" fill="#B87820" opacity="0.38"/>
+<path d="M 6 50 Q 6 42 55 40 Q 104 42 104 50Z" fill="#DAA520"/>
+<rect x="6" y="26" width="12" height="10" rx="3" fill="#DAA520" opacity="0.8"/>
+<rect x="92" y="26" width="12" height="10" rx="3" fill="#DAA520" opacity="0.8"/>
+<circle cx="55" cy="36" r="8" fill="#DAA520"/>
+<circle cx="55" cy="36" r="6" fill="url(#gemR)"/>
+<circle cx="53" cy="34" r="2.5" fill="#FF9999" opacity="0.7"/>
+<circle cx="55" cy="62" r="9" fill="#DAA520"/>
+<circle cx="55" cy="62" r="6" fill="#B8860B"/>
+<circle cx="55" cy="60" r="3" fill="#8B6914"/>
+<rect x="52" y="61" width="6" height="6" rx="2" fill="#B8860B"/>
+<text x="18" y="46" font-size="12" fill="#FFD700" opacity="0.85">✦</text>
+<text x="80" y="46" font-size="12" fill="#FFD700" opacity="0.85">✦</text>
+<path d="M 14 57 Q 30 59 46 56" stroke="#6B3410" stroke-width="1" fill="none" opacity="0.45"/>
+<path d="M 64 57 Q 80 59 96 57" stroke="#6B3410" stroke-width="1" fill="none" opacity="0.45"/>
+</svg>
+<div class="treasure-lbl" id="tLbl">あと <span id="tNeed">10</span>こで あくよ！</div>
+</div>
+</div>
+</div>
+
+<div id="resetArea" style="text-align:center;margin-top:6px">
+<button class="reset-btn" onclick="showResetConfirm()">きょうをやりなおす</button>
+<div id="resetConfirm" style="display:none;margin-top:8px;background:rgba(255,252,240,0.95);border-radius:14px;padding:12px 16px;border:2px solid #FF6B35;box-shadow:0 4px 12px rgba(0,0,0,0.2)">
+<div style="font-size:.9rem;color:#333;margin-bottom:10px">きょうのきろくを やりなおしますか？<br><span style="font-size:.75rem;color:#888">（スタンプはそのままです）</span></div>
+<div style="display:flex;gap:8px;justify-content:center">
+<button onclick="doReset()" style="background:linear-gradient(135deg,#FF6B35,#FF4444);color:white;border:none;border-radius:20px;padding:7px 18px;font-family:'Zen Maru Gothic',sans-serif;font-weight:700;font-size:.9rem;cursor:pointer;box-shadow:0 3px 0 #CC2200">やりなおす</button>
+<button onclick="hideResetConfirm()" style="background:linear-gradient(135deg,#78909C,#546E7A);color:white;border:none;border-radius:20px;padding:7px 18px;font-family:'Zen Maru Gothic',sans-serif;font-weight:700;font-size:.9rem;cursor:pointer;box-shadow:0 3px 0 #37474F">やめる</button>
+</div>
+</div>
+</div>
+
+<!-- 公園あそびセクション -->
+<div class="park-section">
+<div class="park-header">
+<div class="park-title">🌳 なかいこうえんで あそぼう！</div>
+<div class="park-subtitle">↓ スクロールして つぎに こうえんに いったら やってみよう！</div>
+</div>
+<div class="play-cards" id="playCards">
+
+<div class="play-card" data-scroll>
+<div class="play-card-icon" style="background:linear-gradient(135deg,#87CEEB,#4A90D9)">🪁</div>
+<div class="play-card-body">
+<div class="play-card-title">ターゲットなげ</div>
+<div class="play-card-desc">ちいさな いしを えだに むかって なげてみよう！ めあてに あたるかな？ 命中したら ティラくんに ほめてもらおう！</div>
+<span class="play-card-level" style="background:#E3F2FD;color:#1565C0">🎯 ねらいを さだめろ！</span>
+</div>
+</div>
+
+<div class="play-card" data-scroll>
+<div class="play-card-icon" style="background:linear-gradient(135deg,#A5D6A7,#388E3C)">🔍</div>
+<div class="play-card-body">
+<div class="play-card-title">むしさがし たんけん</div>
+<div class="play-card-desc">くさむらや いしの したを そーっとのぞいて みよう。どんな むしが いるかな？ティラくんも きっと おどろくよ！</div>
+<span class="play-card-level" style="background:#E8F5E9;color:#2E7D32">🐛 しぜん たんけんたい</span>
+</div>
+</div>
+
+<div class="play-card" data-scroll>
+<div class="play-card-icon" style="background:linear-gradient(135deg,#FFCC80,#FF8C00)">🌿</div>
+<div class="play-card-body">
+<div class="play-card-title">はっぱの ふねを ながそう</div>
+<div class="play-card-desc">おおきな はっぱを みつけて、みずたまりに ながしてみよう。どこまで とおく いくかな？</div>
+<span class="play-card-level" style="background:#FFF3E0;color:#E65100">🍃 しぜん あそび</span>
+</div>
+</div>
+
+<div class="play-card" data-scroll>
+<div class="play-card-icon" style="background:linear-gradient(135deg,#EF9A9A,#C62828)">🏃</div>
+<div class="play-card-body">
+<div class="play-card-title">ぼうけんコース かけっこ</div>
+<div class="play-card-desc">こうえんの まわりに かんたんな こーすを きめて、なんびょうで はしれるか はかってみよう！ タイムが みじかくなるかな？</div>
+<span class="play-card-level" style="background:#FFEBEE;color:#B71C1C">⚡ きたえろ！あし</span>
+</div>
+</div>
+
+<div class="play-card" data-scroll>
+<div class="play-card-icon" style="background:linear-gradient(135deg,#CE93D8,#7B1FA2)">🎨</div>
+<div class="play-card-body">
+<div class="play-card-title">じめんに えをかこう</div>
+<div class="play-card-desc">えだや ちゃくせきで、じめんに おおきな えを かいてみよう。ティラノサウルスの えを かいたら すてきだね！</div>
+<span class="play-card-level" style="background:#F3E5F5;color:#6A1B9A">🖍 げいじゅつか</span>
+</div>
+</div>
+
+<div class="play-card" data-scroll>
+<div class="play-card-icon" style="background:linear-gradient(135deg,#80DEEA,#00838F)">☁️</div>
+<div class="play-card-body">
+<div class="play-card-title">くもの かたち みつけよう</div>
+<div class="play-card-desc">くさの うえに ねっころがって、そらを みよう。きょうりゅうに みえる くもは あるかな？</div>
+<span class="play-card-level" style="background:#E0F7FA;color:#006064">🌤 そらの ぼうけん</span>
+</div>
+</div>
+
+<div class="play-card" data-scroll>
+<div class="play-card-icon" style="background:linear-gradient(135deg,#FFF176,#F9A825)">🪨</div>
+<div class="play-card-body">
+<div class="play-card-title">いし ならべアート</div>
+<div class="play-card-desc">いろんな いしを あつめて、かおや どうぶつの かたちに ならべよう。さいごに しゃしんを とると たのしい！</div>
+<span class="play-card-level" style="background:#FFFDE7;color:#F57F17">🏛 いしの アーティスト</span>
+</div>
+</div>
+
+<div class="play-card" data-scroll>
+<div class="play-card-icon" style="background:linear-gradient(135deg,#A5D6A7,#1B5E20)">🌳</div>
+<div class="play-card-body">
+<div class="play-card-title">まほうの えだを みつけよう</div>
+<div class="play-card-desc">ちょうどいい ながさの えだを みつけたら、それが きみの まほうの つえ！ きょうりゅうを よびだす まほうを となえよう！</div>
+<span class="play-card-level" style="background:#E8F5E9;color:#1B5E20">🪄 まほうつかい</span>
+</div>
+</div>
+
+<div class="play-card" data-scroll>
+<div class="play-card-icon" style="background:linear-gradient(135deg,#FFAB91,#BF360C)">🦕</div>
+<div class="play-card-body">
+<div class="play-card-title">ティラくんを さがせ！</div>
+<div class="play-card-desc">こうえんの いたるところに かくれている「ティラくんに にてる もの」を みつけよう！ながい ぼうや、おおきな いしが ティラくんに みえてくるかも？</div>
+<span class="play-card-level" style="background:#FBE9E7;color:#BF360C">🦕 きょうりゅう ハンター</span>
+</div>
+</div>
+
+</div>
+</div>
+</div>
+
+<!-- 絵本モーダル -->
+<div class="modal-overlay" id="bookModal">
+<div class="book">
+<div class="book-head">
+<div class="book-head-title">📖 あおいと ティラの<br>なかいこうえん ぼうけん！</div>
+<div style="font-size:1.3rem;margin-top:4px">⭐⭐⭐</div>
+</div>
+<div class="book-page active" id="bp1">
+<div class="book-illus" style="background:linear-gradient(180deg,#87CEEB,#98FB98)">
+<div style="position:absolute;bottom:0;left:0;right:0;height:40px;background:#5CB85C;border-radius:0 0 14px 14px"></div>
+<div style="position:absolute;font-size:4rem;left:10px;bottom:25px">🦕</div>
+<div style="position:absolute;font-size:2.5rem;right:20px;bottom:24px">👦</div>
+<div style="position:absolute;top:12px;right:28px;font-size:2rem">☀️</div>
+<div style="position:absolute;top:22px;left:28px;font-size:1.4rem">☁️</div>
+</div>
+<div class="book-txt">ある はれた あさのこと。あおいくんが めを さますと、まどのそとから おおきな こえが しました。<br><br>「あおいくーん！ あそびに いこうよ！」<br><br>それは ティラノサウルスの ティラくんでした！</div>
+</div>
+<div class="book-page" id="bp2">
+<div class="book-illus" style="background:linear-gradient(180deg,#E8F5E9,#C8E6C9)">
+<div style="position:absolute;bottom:0;left:0;right:0;height:40px;background:#66BB6A;border-radius:0 0 14px 14px"></div>
+<div style="position:absolute;font-size:3.5rem;left:10px;bottom:25px">🦕</div>
+<div style="position:absolute;font-size:2.2rem;right:20px;bottom:23px">👦</div>
+<div style="position:absolute;bottom:28px;font-size:1.5rem;left:50%;transform:translateX(-50%)">🌳🌿🌳</div>
+<div style="position:absolute;top:15px;font-size:1.4rem">🦋🦋</div>
+</div>
+<div class="book-txt">あおいくんは ふくを きて、あさごはんを ぱくぱく たべました。<br><br>「えらいね！ じゃあ しゅっぱつ！」<br><br>ふたりは いっしょに <strong>なかいこうえん</strong>へ むかいました！</div>
+</div>
+<div class="book-page" id="bp3">
+<div class="book-illus" style="background:linear-gradient(180deg,#B3E5FC,#81D4FA)">
+<div style="position:absolute;bottom:0;left:0;right:0;height:45px;background:#66BB6A;border-radius:0 0 14px 14px"></div>
+<div style="position:absolute;font-size:3rem;left:10px;bottom:28px">🦕</div>
+<div style="position:absolute;font-size:2rem;right:15px;bottom:26px">👦</div>
+<div style="position:absolute;top:16px;left:35px;font-size:2rem">🛝</div>
+<div style="position:absolute;top:20px;right:28px;font-size:1.6rem">⛲</div>
+</div>
+<div class="book-txt">こうえんに つくと、すべりだいが あおいくんを まっていました！<br><br>「ティラくん、いっしょに すべろう！」<br>ティラくんは のろうと しましたが…「うーん、ちょっと おおきすぎかも！」<br><br>ふたりは げらげら わらいました。</div>
+</div>
+<div class="book-page" id="bp4">
+<div class="book-illus" style="background:linear-gradient(180deg,#FFF9C4,#FFE082)">
+<div style="position:absolute;bottom:0;left:0;right:0;height:40px;background:#A5D6A7;border-radius:0 0 14px 14px"></div>
+<div style="position:absolute;font-size:3.5rem;left:5px;bottom:24px">🦕</div>
+<div style="position:absolute;font-size:2rem;right:18px;bottom:22px">👦</div>
+<div style="position:absolute;top:14px;font-size:1.8rem">🌸🌸🌸</div>
+<div style="position:absolute;top:48px;left:50%;transform:translateX(-50%);font-size:1.8rem">⚽</div>
+</div>
+<div class="book-txt">「じゃあ、ボールで あそぼう！」<br><br>あおいくんが ボールを けると、ティラくんが しっぽで ぽーん！<br><br>「わあ！ すごーい！！」<br><br>なかいこうえんに たかいたかい ボールが あがりました。</div>
+</div>
+<div class="book-page" id="bp5">
+<div class="book-illus" style="background:linear-gradient(180deg,#FFCCBC,#FF8A65)">
+<div style="position:absolute;bottom:0;left:0;right:0;height:40px;background:#8BC34A;border-radius:0 0 14px 14px"></div>
+<div style="position:absolute;font-size:3rem;left:10px;bottom:22px">🦕</div>
+<div style="position:absolute;font-size:2rem;right:18px;bottom:20px">👦</div>
+<div style="position:absolute;top:16px;font-size:1.8rem">🌅</div>
+<div style="position:absolute;top:18px;right:20px;font-size:1.2rem">⭐✨</div>
+</div>
+<div class="book-txt">たくさん あそんで、ふたりは くさの うえで ひとやすみ。<br><br>「あおいくん、きょうも いっぱい がんばったね！」<br><br>ティラくんが やさしく いいました。<br><br>あおいくんは にっこり わらいました。「うん！ あしたも がんばる！」</div>
+</div>
+<div class="book-page" id="bp6">
+<div class="book-illus" style="background:linear-gradient(135deg,#667eea,#764ba2)">
+<div style="inset:0;position:absolute;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px">
+<div style="font-size:3.5rem">🦕⭐👦</div><div style="font-size:1.8rem">🌟✨🌟</div>
+</div>
+</div>
+<div class="book-txt" style="text-align:center"><strong style="font-size:1.3rem;color:#FF6B35">おわり 🎉</strong><br><br>あおいくん、まいにち がんばって えらいね！<br><br>ティラくんは いつでも おうえんしてるよ！ 🦕💚</div>
+</div>
+<div class="page-ind" id="pageInd">1 / 6ページ</div>
+<div class="book-nav">
+<button class="bbook-btn" id="prevB" onclick="pgChange(-1)" style="display:none">◀ まえ</button>
+<button class="bbook-btn close" onclick="closeBook()">とじる</button>
+<button class="bbook-btn" id="nextB" onclick="pgChange(1)">つぎ ▶</button>
+</div>
+</div>
+</div>
+<div id="fwC" style="position:fixed;inset:0;pointer-events:none;z-index:400;overflow:hidden"></div>
+
+<script>
+// あおいくん SVGの内部HTML（タスク別）
+const A={
+default:`<defs><radialGradient id="sk" cx="40%" cy="30%" r="65%"><stop offset="0%" stop-color="#FDE0C8"/><stop offset="100%" stop-color="#F0B890"/></radialGradient></defs>
+<ellipse cx="50" cy="152" rx="22" ry="4" fill="rgba(0,0,0,.22)"/>
+<rect x="32" y="114" width="14" height="30" rx="7" fill="#4A90D9"/>
+<rect x="30" y="137" width="18" height="10" rx="5" fill="#E05A2B"/>
+<rect x="52" y="114" width="14" height="30" rx="7" fill="#4A90D9"/>
+<rect x="50" y="137" width="18" height="10" rx="5" fill="#E05A2B"/>
+<rect x="26" y="72" width="48" height="46" rx="16" fill="#5BB4F5"/>
+<path d="M 40 78 L 40 110" stroke="white" stroke-width="1.5" opacity=".4"/>
+<path d="M 30 90 L 70 90" stroke="white" stroke-width="1.5" opacity=".4"/>
+<rect x="14" y="74" width="14" height="32" rx="7" fill="#5BB4F5"/>
+<rect x="12" y="100" width="18" height="10" rx="5" fill="url(#sk)"/>
+<rect x="72" y="74" width="14" height="32" rx="7" fill="#5BB4F5"/>
+<rect x="70" y="100" width="18" height="10" rx="5" fill="url(#sk)"/>
+<rect x="42" y="58" width="16" height="16" rx="8" fill="url(#sk)"/>
+<circle cx="50" cy="44" r="26" fill="url(#sk)"/>
+<path d="M 24 38 Q 26 18 50 16 Q 74 18 76 38 Q 72 28 64 22 Q 56 18 50 18 Q 44 18 36 22 Q 28 28 24 38Z" fill="#3a2010"/>
+<path d="M 50 16 Q 52 8 55 12" stroke="#3a2010" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<circle cx="40" cy="44" r="5.5" fill="white"/><circle cx="40" cy="45" r="3.5" fill="#3a2010"/><circle cx="41.5" cy="43" r="1.5" fill="white"/>
+<circle cx="60" cy="44" r="5.5" fill="white"/><circle cx="60" cy="45" r="3.5" fill="#3a2010"/><circle cx="61.5" cy="43" r="1.5" fill="white"/>
+<circle cx="50" cy="50" r="2" fill="#E8A880"/>
+<path d="M 43 56 Q 50 63 57 56" stroke="#C07050" stroke-width="2" fill="none" stroke-linecap="round"/>
+<circle cx="34" cy="52" r="5" fill="#FF9999" opacity=".5"/>
+<circle cx="66" cy="52" r="5" fill="#FF9999" opacity=".5"/>`,
+
+task0:`<style>
+@keyframes wu{0%{transform-origin:50% 85%;transform:rotate(68deg)}100%{transform-origin:50% 85%;transform:rotate(0)}}
+@keyframes sa{0%,25%{transform:rotate(15deg)}100%{transform:rotate(-115deg)}}
+@keyframes sb{0%,25%{transform:rotate(-15deg)}100%{transform:rotate(115deg)}}
+.wb{animation:wu .9s ease-out forwards}.al{transform-origin:26px 74px;animation:sa 1.3s .4s ease-out forwards}.ar{transform-origin:86px 74px;animation:sb 1.3s .4s ease-out forwards}
+</style>
+<defs><radialGradient id="sk" cx="40%" cy="30%" r="65%"><stop offset="0%" stop-color="#FDE0C8"/><stop offset="100%" stop-color="#F0B890"/></radialGradient></defs>
+<rect x="4" y="118" width="92" height="26" rx="10" fill="#E8C090"/>
+<rect x="4" y="118" width="92" height="8" rx="4" fill="#C8906A"/>
+<rect x="4" y="128" width="92" height="16" rx="8" fill="#FFEEDD"/>
+<ellipse cx="72" cy="122" rx="20" ry="9" fill="white" opacity=".9"/>
+<g class="wb">
+<rect x="26" y="72" width="48" height="44" rx="16" fill="#5BB4F5"/>
+<path d="M 40 78 L 40 108" stroke="white" stroke-width="1.5" opacity=".4"/>
+<rect class="al" x="14" y="74" width="14" height="32" rx="7" fill="#5BB4F5"/>
+<rect x="10" y="100" width="18" height="10" rx="5" fill="url(#sk)"/>
+<rect class="ar" x="72" y="74" width="14" height="32" rx="7" fill="#5BB4F5"/>
+<rect x="70" y="100" width="18" height="10" rx="5" fill="url(#sk)"/>
+<rect x="42" y="58" width="16" height="16" rx="8" fill="url(#sk)"/>
+<circle cx="50" cy="44" r="26" fill="url(#sk)"/>
+<path d="M 24 38 Q 26 18 50 16 Q 74 18 76 38 Q 72 28 64 22 Q 56 18 50 18 Q 44 18 36 22 Q 28 28 24 38Z" fill="#3a2010"/>
+<circle cx="40" cy="44" r="5.5" fill="white"/><circle cx="40" cy="44" r="3.5" fill="#3a2010"/><circle cx="41.5" cy="42" r="1.5" fill="white"/>
+<circle cx="60" cy="44" r="5.5" fill="white"/><circle cx="60" cy="44" r="3.5" fill="#3a2010"/><circle cx="61.5" cy="42" r="1.5" fill="white"/>
+<circle cx="50" cy="50" r="2" fill="#E8A880"/>
+<ellipse cx="50" cy="57" rx="5" ry="5" fill="#CC6040"/>
+<circle cx="34" cy="52" r="5" fill="#FF9999" opacity=".5"/><circle cx="66" cy="52" r="5" fill="#FF9999" opacity=".5"/>
+<text x="65" y="28" font-size="10" fill="#8EB4E8" font-weight="bold" opacity=".9">z</text>
+<text x="74" y="18" font-size="14" fill="#8EB4E8" font-weight="bold" opacity=".7">z</text>
+<text x="83" y="8" font-size="18" fill="#8EB4E8" font-weight="bold" opacity=".5">Z</text>
+</g>`,
+
+task1:`<style>
+@keyframes su{0%{transform:translateY(0)}45%{transform:translateY(-26px)}85%,100%{transform:translateY(0)}}
+@keyframes dl{0%,25%{transform:rotate(72deg)}85%,100%{transform:rotate(0)}}
+@keyframes dr{0%,25%{transform:rotate(-72deg)}85%,100%{transform:rotate(0)}}
+.sa{transform-origin:50% 100%;animation:su 1.6s ease-in-out forwards}
+.dal{transform-origin:26px 74px;animation:dl 1.6s ease-in-out forwards}
+.dar{transform-origin:86px 74px;animation:dr 1.6s ease-in-out forwards}
+</style>
+<defs><radialGradient id="sk" cx="40%" cy="30%" r="65%"><stop offset="0%" stop-color="#FDE0C8"/><stop offset="100%" stop-color="#F0B890"/></radialGradient></defs>
+<ellipse cx="50" cy="152" rx="22" ry="4" fill="rgba(0,0,0,.22)"/>
+<rect x="32" y="114" width="14" height="30" rx="7" fill="#4A90D9"/>
+<rect x="30" y="137" width="18" height="10" rx="5" fill="#E05A2B"/>
+<rect x="52" y="114" width="14" height="30" rx="7" fill="#4A90D9"/>
+<rect x="50" y="137" width="18" height="10" rx="5" fill="#E05A2B"/>
+<rect x="28" y="72" width="44" height="44" rx="14" fill="url(#sk)"/>
+<g class="sa">
+<rect x="26" y="72" width="48" height="46" rx="16" fill="#E84040"/>
+<path d="M 40 78 L 40 110" stroke="white" stroke-width="1.5" opacity=".5"/>
+<path d="M 38 72 Q 50 65 62 72" fill="#C02828"/>
+<path d="M 30 88 L 70 88" stroke="white" stroke-width="1.5" opacity=".4"/>
+</g>
+<rect class="dal" x="14" y="74" width="14" height="32" rx="7" fill="#E84040"/>
+<rect x="10" y="100" width="18" height="10" rx="5" fill="url(#sk)"/>
+<rect class="dar" x="72" y="74" width="14" height="32" rx="7" fill="#E84040"/>
+<rect x="70" y="100" width="18" height="10" rx="5" fill="url(#sk)"/>
+<rect x="42" y="58" width="16" height="16" rx="8" fill="url(#sk)"/>
+<circle cx="50" cy="44" r="26" fill="url(#sk)"/>
+<path d="M 24 38 Q 26 18 50 16 Q 74 18 76 38 Q 72 28 64 22 Q 56 18 50 18 Q 44 18 36 22 Q 28 28 24 38Z" fill="#3a2010"/>
+<path d="M 50 16 Q 52 8 55 12" stroke="#3a2010" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<circle cx="40" cy="44" r="5.5" fill="white"/><circle cx="40" cy="45" r="3.5" fill="#3a2010"/><circle cx="41.5" cy="43" r="1.5" fill="white"/>
+<circle cx="60" cy="44" r="5.5" fill="white"/><circle cx="60" cy="45" r="3.5" fill="#3a2010"/><circle cx="61.5" cy="43" r="1.5" fill="white"/>
+<circle cx="50" cy="50" r="2" fill="#E8A880"/>
+<path d="M 43 56 Q 50 63 57 56" stroke="#C07050" stroke-width="2" fill="none" stroke-linecap="round"/>
+<circle cx="34" cy="52" r="5" fill="#FF9999" opacity=".5"/><circle cx="66" cy="52" r="5" fill="#FF9999" opacity=".5"/>`,
+
+task2:`<style>
+@keyframes ec{0%,100%{transform:rotate(-18deg) translateY(0)}50%{transform:rotate(12deg) translateY(-15px)}}
+@keyframes mch{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.35)}}
+.csa{transform-origin:22px 95px;animation:ec .65s ease-in-out infinite}
+.mca{transform-origin:50px 55px;animation:mch .65s ease-in-out infinite}
+</style>
+<defs><radialGradient id="sk" cx="40%" cy="30%" r="65%"><stop offset="0%" stop-color="#FDE0C8"/><stop offset="100%" stop-color="#F0B890"/></radialGradient></defs>
+<rect x="5" y="120" width="90" height="11" rx="4" fill="#D4A070"/>
+<rect x="5" y="129" width="90" height="18" rx="0" fill="#B87840"/>
+<ellipse cx="50" cy="120" rx="22" ry="8" fill="#F0E8D8"/>
+<path d="M 28 120 Q 50 137 72 120" fill="#E8D8C0"/>
+<ellipse cx="50" cy="120" rx="20" ry="5" fill="white"/>
+<ellipse cx="50" cy="117" rx="16" ry="5" fill="white" opacity=".9"/>
+<circle cx="44" cy="115" r="2" fill="white"/><circle cx="50" cy="114" r="2.5" fill="white"/><circle cx="56" cy="115" r="2" fill="white"/>
+<rect x="32" y="112" width="14" height="18" rx="7" fill="#4A90D9"/>
+<rect x="52" y="112" width="14" height="18" rx="7" fill="#4A90D9"/>
+<rect x="26" y="68" width="48" height="46" rx="16" fill="#5BB4F5"/>
+<path d="M 40 74 L 40 106" stroke="white" stroke-width="1.5" opacity=".4"/>
+<path d="M 30 86 L 70 86" stroke="white" stroke-width="1.5" opacity=".4"/>
+<g class="csa">
+<rect x="14" y="70" width="14" height="30" rx="7" fill="#5BB4F5"/>
+<rect x="10" y="95" width="18" height="10" rx="5" fill="url(#sk)"/>
+<rect x="8" y="78" width="3" height="28" rx="2" fill="#8B4513" transform="rotate(-9,22,92)"/>
+<rect x="15" y="78" width="3" height="28" rx="2" fill="#8B4513" transform="rotate(-4,22,92)"/>
+</g>
+<rect x="72" y="70" width="14" height="30" rx="7" fill="#5BB4F5"/>
+<rect x="70" y="95" width="18" height="10" rx="5" fill="url(#sk)"/>
+<rect x="42" y="54" width="16" height="16" rx="8" fill="url(#sk)"/>
+<circle cx="50" cy="40" r="26" fill="url(#sk)"/>
+<path d="M 24 34 Q 26 14 50 12 Q 74 14 76 34 Q 72 24 64 18 Q 56 14 50 14 Q 44 14 36 18 Q 28 24 24 34Z" fill="#3a2010"/>
+<path d="M 50 12 Q 52 4 55 8" stroke="#3a2010" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<circle cx="40" cy="40" r="5.5" fill="white"/><circle cx="40" cy="41" r="3.5" fill="#3a2010"/><circle cx="41.5" cy="39" r="1.5" fill="white"/>
+<circle cx="60" cy="40" r="5.5" fill="white"/><circle cx="60" cy="41" r="3.5" fill="#3a2010"/><circle cx="61.5" cy="39" r="1.5" fill="white"/>
+<circle cx="50" cy="46" r="2" fill="#E8A880"/>
+<g class="mca"><ellipse cx="50" cy="53" rx="6" ry="4" fill="#CC4040"/></g>
+<circle cx="34" cy="48" r="5" fill="#FF9999" opacity=".5"/><circle cx="66" cy="48" r="5" fill="#FF9999" opacity=".5"/>
+<path d="M 44 107 Q 46 100 44 94" stroke="#aaddff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"><animate attributeName="opacity" values=".7;.1;.7" dur="1.5s" repeatCount="indefinite"/></path>
+<path d="M 52 105 Q 54 98 52 92" stroke="#aaddff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".5"><animate attributeName="opacity" values=".5;.1;.5" dur="1.2s" repeatCount="indefinite" begin=".4s"/></path>`,
+
+task3:`<style>
+@keyframes pw{0%,100%{transform:translateX(0)}50%{transform:translateX(13px)}}
+@keyframes er{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}}
+.pa{animation:pw .85s ease-in-out infinite}
+.ea{animation:er 1.7s ease-in-out infinite}
+</style>
+<defs><radialGradient id="sk" cx="40%" cy="30%" r="65%"><stop offset="0%" stop-color="#FDE0C8"/><stop offset="100%" stop-color="#F0B890"/></radialGradient></defs>
+<rect x="5" y="114" width="90" height="13" rx="5" fill="#C8902A"/>
+<rect x="8" y="125" width="84" height="20" rx="0" fill="#A06820"/>
+<rect x="12" y="100" width="50" height="36" rx="4" fill="#FF8C42"/>
+<rect x="14" y="102" width="46" height="32" rx="3" fill="#FFA560"/>
+<line x1="14" y1="110" x2="60" y2="110" stroke="#FF8C42" stroke-width="1.5"/>
+<line x1="14" y1="118" x2="60" y2="118" stroke="#FF8C42" stroke-width="1.5"/>
+<line x1="14" y1="126" x2="60" y2="126" stroke="#FF8C42" stroke-width="1.5"/>
+<line x1="37" y1="102" x2="37" y2="134" stroke="#FF8C42" stroke-width="1.5"/>
+<g class="pa">
+<rect x="70" y="90" width="6" height="30" rx="3" fill="#FFD700" transform="rotate(22,73,105)"/>
+<path d="M 72 118 L 76 126 L 68 124Z" fill="#FF8C00" transform="rotate(22,73,105)"/>
+</g>
+<rect x="32" y="110" width="14" height="12" rx="7" fill="#4A90D9"/>
+<rect x="52" y="110" width="14" height="12" rx="7" fill="#4A90D9"/>
+<rect x="26" y="66" width="48" height="46" rx="16" fill="#5BB4F5"/>
+<path d="M 40 72 L 40 104" stroke="white" stroke-width="1.5" opacity=".4"/>
+<path d="M 30 84 L 70 84" stroke="white" stroke-width="1.5" opacity=".4"/>
+<rect x="14" y="68" width="14" height="32" rx="7" fill="#5BB4F5" transform="rotate(16,21,84)"/>
+<rect x="10" y="94" width="18" height="10" rx="5" fill="url(#sk)" transform="rotate(16,21,99)"/>
+<rect x="72" y="68" width="14" height="32" rx="7" fill="#5BB4F5" transform="rotate(-20,79,84)"/>
+<rect x="70" y="94" width="18" height="10" rx="5" fill="url(#sk)"/>
+<rect x="42" y="52" width="16" height="16" rx="8" fill="url(#sk)"/>
+<circle cx="50" cy="38" r="26" fill="url(#sk)"/>
+<path d="M 24 32 Q 26 12 50 10 Q 74 12 76 32 Q 72 22 64 16 Q 56 12 50 12 Q 44 12 36 16 Q 28 22 24 32Z" fill="#3a2010"/>
+<path d="M 50 10 Q 52 2 55 6" stroke="#3a2010" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<g class="ea">
+<circle cx="40" cy="38" r="5.5" fill="white"/><circle cx="40" cy="39" r="3.5" fill="#3a2010"/><circle cx="41.5" cy="37" r="1.5" fill="white"/>
+<circle cx="60" cy="38" r="5.5" fill="white"/><circle cx="60" cy="39" r="3.5" fill="#3a2010"/><circle cx="61.5" cy="37" r="1.5" fill="white"/>
+</g>
+<path d="M 35 32 L 44 33" stroke="#3a2010" stroke-width="2" stroke-linecap="round" transform="rotate(-5,40,33)"/>
+<path d="M 56 33 L 65 32" stroke="#3a2010" stroke-width="2" stroke-linecap="round" transform="rotate(5,60,33)"/>
+<circle cx="50" cy="44" r="2" fill="#E8A880"/>
+<path d="M 44 50 L 56 50" stroke="#C07050" stroke-width="2" fill="none" stroke-linecap="round"/>
+<circle cx="34" cy="46" r="5" fill="#FF9999" opacity=".4"/><circle cx="66" cy="46" r="5" fill="#FF9999" opacity=".4"/>
+<circle cx="82" cy="18" r="10" fill="#FFE033" opacity=".88"/>
+<rect x="78" y="26" width="8" height="4" rx="2" fill="#AAA" opacity=".8"/>
+<path d="M 78 16 Q 82 10 86 16" stroke="white" stroke-width="1.5" fill="none"/>
+<text x="79" y="22" font-size="10" fill="white" font-weight="bold">!</text>`
+};
+
+const SP=['あおいくん、\nきょうも\nいっしょに\nがんばろう！🦕','やったー！\nおきたね！\nえらい！⭐','じぶんで\nきられたね！\nかっこいい！👕','もぐもぐ\nたべたね！\nげんきもりもり！🍳','がんばって\nべんきょう\nしたね！すごい！📚','４つ ぜんぶ\nクリア！\nさいこうだよ！🌟'];
+
+const SK='aoi_v3_tasks',STK='aoi_v3_stamps',DTK='aoi_v3_date';
+let tasks=[false,false,false,false],stamps=0;
+
+function load(){
+  const today=new Date().toDateString();
+  stamps=parseInt(localStorage.getItem(STK)||'0',10);
+  if(localStorage.getItem(DTK)===today){
+    tasks=JSON.parse(localStorage.getItem(SK)||'[false,false,false,false]');
+  } else {
+    tasks=[false,false,false,false];
+    localStorage.setItem(DTK,today);
+    save();
+  }
+}
+function save(){localStorage.setItem(SK,JSON.stringify(tasks));localStorage.setItem(STK,String(stamps));}
+
+function doTask(i){
+  if(tasks[i])return;
+  tasks[i]=true;stamps=Math.min(stamps+1,999);save();
+  const btn=document.getElementById('task'+i);
+  btn.classList.add('done','pop');
+  setTimeout(()=>btn.classList.remove('pop'),500);
+  document.getElementById('chk'+i).textContent='✨';
+  document.getElementById('aoiSvg').innerHTML=A['task'+i];
+  const done=tasks.filter(Boolean).length;
+  setBubble(SP[done]);
+  spawnFW(8);
+  updateUI();
+  if(stamps>0&&stamps%10===0){setTimeout(()=>{setBubble('📦 たからばこが\nあいたよ！！\nみてみよう！🎊');spawnFW(22);},700);}
+}
+
+function setBubble(t){document.getElementById('speechBubble').innerHTML=t.replace(/\n/g,'<br>');}
+
+function updateUI(){
+  for(let i=0;i<4;i++){
+    if(tasks[i]){document.getElementById('task'+i).classList.add('done');document.getElementById('chk'+i).textContent='✨';}
+  }
+  const grid=document.getElementById('stampGrid');grid.innerHTML='';
+  const cur=stamps%10===0&&stamps>0?10:stamps%10;
+  for(let i=0;i<10;i++){const s=document.createElement('div');s.className='s-slot'+(i<cur?' on':'');s.textContent=i<cur?'✨':'';grid.appendChild(s);}
+  document.getElementById('progFill').style.width=(cur/10*100)+'%';
+  const rem=10-cur;
+  document.getElementById('stampTxt').innerHTML=rem===0?'🎉 たからばこが ひらくよ！！':`あと <strong>${rem}</strong>こ あつめよう！`;
+  const box=document.getElementById('tBox'),lbl=document.getElementById('tLbl');
+  if(stamps>=10){box.classList.remove('locked');box.classList.add('glow');lbl.textContent='📖 えほんを よもう！';}
+  else{const n=10-(stamps%10);box.classList.add('locked');box.classList.remove('glow');lbl.innerHTML=`あと <span id="tNeed">${n}</span>こで あくよ！`;}
+}
+
+let cp=1;const TP=6;
+function openTreasure(){
+  if(stamps<10){setBubble('もうすこし\nがんばろう！\nスタンプを\nあつめてね🦕');return;}
+  cp=1;renderBook();document.getElementById('bookModal').classList.add('open');
+}
+function closeBook(){document.getElementById('bookModal').classList.remove('open');}
+function pgChange(d){cp=Math.max(1,Math.min(TP,cp+d));renderBook();}
+function renderBook(){
+  for(let i=1;i<=TP;i++){const p=document.getElementById('bp'+i);if(p)p.classList.toggle('active',i===cp);}
+  document.getElementById('pageInd').textContent=`${cp} / ${TP}ページ`;
+  document.getElementById('prevB').style.display=cp>1?'':'none';
+  document.getElementById('nextB').style.display=cp<TP?'':'none';
+}
+
+function spawnFW(n){
+  const c=document.getElementById('fwC');
+  const em=['⭐','✨','🌟','🎉','💫','🎊','⚡'];
+  for(let i=0;i<n;i++){setTimeout(()=>{
+    const el=document.createElement('div');el.className='fw';
+    el.textContent=em[Math.floor(Math.random()*em.length)];
+    el.style.left=(10+Math.random()*80)+'vw';el.style.top=(20+Math.random()*60)+'vh';
+    el.style.setProperty('--dx',(Math.random()*160-80)+'px');
+    el.style.setProperty('--dy',(Math.random()*-180-40)+'px');
+    c.appendChild(el);setTimeout(()=>el.remove(),1000);
+  },i*60);}
+}
+
+function showResetConfirm(){document.getElementById('resetConfirm').style.display='block';}
+function hideResetConfirm(){document.getElementById('resetConfirm').style.display='none';}
+function doReset(){tasks=[false,false,false,false];save();location.reload();}
+
+function setDate(){
+  const d=new Date();const days=['にちようび','げつようび','かようび','すいようび','もくようび','きんようび','どようび'];
+  document.getElementById('dateChip').textContent=`${d.getMonth()+1}がつ ${d.getDate()}にち（${days[d.getDay()]}）`;
+}
+
+function initScroll(){
+  const cards=document.querySelectorAll('[data-scroll]');
+  const obs=new IntersectionObserver((entries)=>{
+    entries.forEach((e,i)=>{if(e.isIntersecting){setTimeout(()=>e.target.classList.add('visible'),i*90);obs.unobserve(e.target);}});
+  },{threshold:.15});
+  cards.forEach(c=>obs.observe(c));
+}
+
+load();updateUI();setDate();initScroll();
+const last=tasks.lastIndexOf(true);
+if(last>=0){document.getElementById('aoiSvg').innerHTML=A['task'+last];setBubble(SP[tasks.filter(Boolean).length]);}
+</script>
+</body>
+</html>
